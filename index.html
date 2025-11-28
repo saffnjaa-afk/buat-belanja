@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Groceries — Belanja Bahan Makanan Online</title>
+  <meta name="description" content="Contoh website groceries online - produk, gambar, keranjang, pencarian." />
+  <style>
+    :root{
+      --bg: #f7fafc; --card: #ffffff; --accent: #0ea5a4; --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:linear-gradient(180deg,#fbfdfe 0%,var(--bg) 100%);color:#0f172a}
+    header{background:linear-gradient(90deg,#06b6d4,#7dd3fc);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
+    .search{flex:1;max-width:680px;margin:0 16px;display:flex}
+    .search input{flex:1;padding:10px 14px;border-radius:10px 0 0 10px;border:0;outline:none}
+    .search button{padding:10px 14px;border-radius:0 10px 10px 0;border:0;background:rgba(255,255,255,0.15);color:#fff;cursor:pointer}
+    .actions{display:flex;gap:12px;align-items:center}
+    main{padding:22px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+    .card{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06);display:flex;flex-direction:column}
+    .thumb{width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:10px;background:#f3f4f6;display:flex;align-items:center;justify-content:center}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .meta{padding:10px 6px 0;display:flex;flex-direction:column;gap:6px}
+    .title{font-weight:600}
+    .price{font-weight:700;color:var(--accent)}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .btn{padding:8px 10px;border-radius:10px;border:0;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-ghost{background:transparent;border:1px solid #e6eef0}
+    .cart-bubble{background:#ef4444;color:#fff;padding:6px 8px;border-radius:999px;font-weight:700}
+    .topbar{display:flex;gap:12px;align-items:center}
+    footer{padding:18px;text-align:center;color:var(--muted)}
+    /* responsive */
+    @media (max-width:640px){.search{max-width:unset;margin:10px 0}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">GO</div>
+      <div>
+        <div style="font-weight:700">GO Package</div>
+        <div style="font-size:12px;opacity:0.95">Belanja bahan makanan online</div>
+      </div>
+    </div>
+
+    <div class="search">
+      <input id="q" placeholder="Cari produk: mis. beras, telur, susu..." aria-label="Cari produk" />
+      <button id="searchBtn">Cari</button>
+    </div>
+
+    <div class="actions">
+      <div class="topbar">
+        <div style="text-align:right;">
+          <div style="font-size:12px;opacity:0.9">Lokasi</div>
+          <div style="font-weight:700">Jakarta</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="cartBtn">Keranjang <span id="cartCount" class="cart-bubble">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <h2 style="margin:0">Produk Populer</h2>
+      <div style="color:var(--muted);font-size:14px">Gratis ongkir di atas Rp100.000</div>
+    </section>
+
+    <section class="grid" id="productGrid">
+      <!-- Produk akan di-render lewat JS -->
+    </section>
+
+    <section style="margin-top:22px;">
+      <h3>Ringkasan Keranjang</h3>
+      <div id="cartSummary" style="margin-top:8px;background:#fff;padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.04);">
+        <div id="cartItems">Belum ada produk di keranjang.</div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">Total: <span id="totalPrice">Rp0</span></div>
+          <button id="checkout" class="btn btn-primary">Checkout</button>
+        </div>
+      </div>
+    </section>
+    <section style="margin-top:32px;background:#fff;padding:18px;border-radius:14px;box-shadow:0 6px 18px rgba(15,23,42,0.06);">
+      <h3>Profil Pembuat</h3>
+      <div style="display:flex;align-items:center;gap:16px;margin-top:12px;">
+        <img src="https://i.pinimg.com/736x/5c/cf/3f/5ccf3f7dbc39b3b9939e1a27fd6360f6.jpg" width="72" height="72" style="border-radius:50%;object-fit:cover;"/>
+        <div>
+          <div style="font-weight:700;font-size:18px;">Sayyida Syifa</div>
+          <div style="color:#6b7280;font-size:14px;">Developer & Creator Website Groceries</div>
+        </div>
+      </div>
+    </section>
+
+</main>
+
+  <footer>
+    &copy; 2025 Groceries.
+  </footer>
+
+  <script>
+    // Sample produk (nama, deskripsi, harga dalam rupiah, gambar dari Unsplash)
+    const products = [
+      {id:1, name:'Beras Premium 5kg', desc:'Beras pulen, cocok untuk nasi sehari-hari', price:75000, img:'https://i.pinimg.com/736x/b8/30/f6/b830f6aa8e957ad3ded52aa67f6da453.jpg'},
+      {id:2, name:'Telur Ayam Kampung 1kg', desc:'Telur sehat, rasanya gurih', price:30000, img:'https://i.pinimg.com/736x/69/f3/2a/69f32aee7de97e04dc02a0d1a252ce55.jpg'},
+      {id:3, name:'Susu UHT 1L', desc:'Susu segar, cocok untuk sarapan', price:18000, img:'https://i.pinimg.com/1200x/28/eb/d2/28ebd21f5c742af2bd897e8fbdb0f2ac.jpg'},
+      {id:4, name:'Minyak Goreng 2L', desc:'Minyak berkualitas, hemat untuk goreng', price:42000, img:'https://i.pinimg.com/1200x/3d/d0/73/3dd073f4e4bdd0fbf6e5ac38f155455d.jpg'},
+      {id:5, name:'Gula Pasir 1kg', desc:'Gula putih halus, untuk kebutuhan sehari-hari', price:14000, img:'https://i.pinimg.com/1200x/c8/79/ad/c879ad5eb6393e262a75898aa56531f8.jpg'},
+      {id:6, name:'Roti Tawar 500g', desc:'Roti lembut, pas untuk sarapan', price:12000, img:'https://i.pinimg.com/736x/01/d2/41/01d241384129ff23b14695e04d58eb77.jpg'},
+      {id:7, name:'Pasta Spaghetti 500g', desc:'Pasta premium, tekstur kenyal', price:22000, img:'https://i.pinimg.com/736x/46/e0/58/46e058a7b668ac0dde5c830a70642f72.jpg'},
+      {id:8, name:'Sayur Bayam (ikat)', desc:'Sayur segar dari kebun lokal', price:5000, img:'https://i.pinimg.com/1200x/49/bd/6d/49bd6dbe32c3605c099e76402b2df624.jpg'},
+         {id:8, name:'Tepung 2Kg', desc:'Sayur segar dari kebun lokal', price:20000, img:'https://i.pinimg.com/1200x/1b/0c/b8/1b0cb8c4744a133487fc97d5e8b5bfea.jpg'} 
+    ];
+
+    const cart = {};
+
+    function formatRupiah(n){
+      return 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function renderProducts(list){
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+      list.forEach(p=>{
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="thumb">
+            <img loading="lazy" src="${p.img}" alt="${p.name}" />
+          </div>
+          <div class="meta">
+            <div class="title">${p.name}</div>
+            <div style="font-size:13px;color:var(--muted)">${p.desc}</div>
+            <div class="row" style="margin-top:8px">
+              <div class="price">${formatRupiah(p.price)}</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost" onclick="addToCart(${p.id})">Tambah</button>
+                <button class="btn btn-primary" onclick="quickBuy(${p.id})">Beli</button>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      })
+    }
+
+    function updateCartCount(){
+      const count = Object.values(cart).reduce((s,i)=>s+i.qty,0);
+      document.getElementById('cartCount').textContent = count;
+    }
+
+    function addToCart(id){
+      const p = products.find(x=>x.id===id);
+      if(!p) return;
+      if(!cart[id]) cart[id] = {...p, qty:0};
+      cart[id].qty += 1;
+      renderCart();
+      updateCartCount();
+    }
+
+    function quickBuy(id){
+      addToCart(id);
+      alert('Produk ditambahkan ke keranjang. Buka ringkasan keranjang di bawah untuk lanjut checkout.');
+    }
+
+    function renderCart(){
+      const container = document.getElementById('cartItems');
+      const keys = Object.keys(cart);
+      if(keys.length===0){
+        container.innerHTML = 'Belum ada produk di keranjang.';
+        document.getElementById('totalPrice').textContent = formatRupiah(0);
+        return;
+      }
+      let html = '<ul style="margin:0;padding:0;list-style:none;">';
+      let total = 0;
+      keys.forEach(k=>{
+        const it = cart[k];
+        const subtotal = it.price * it.qty;
+        total += subtotal;
+        html += `<li style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #eef">`+
+                `<div style="display:flex;gap:10px;align-items:center">`+
+                `<img src="${it.img}" alt="${it.name}" width="56" height="42" style="object-fit:cover;border-radius:6px"/>`+
+                `<div><div style="font-weight:700">${it.name}</div><div style="font-size:13px;color:${'var(--muted)'}">${formatRupiah(it.price)} x ${it.qty}</div></div></div>`+
+                `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">`+
+                `<div style="font-weight:700">${formatRupiah(subtotal)}</div>`+
+                `<div style="display:flex;gap:6px">`+
+                `<button class="btn btn-ghost" onclick="decreaseQty(${it.id})">-</button>`+
+                `<button class="btn btn-ghost" onclick="increaseQty(${it.id})">+</button>`+
+                `<button class="btn" onclick="removeItem(${it.id})">Hapus</button>`+
+                `</div></div></li>`;
+      });
+      html += '</ul>';
+      container.innerHTML = html;
+      document.getElementById('totalPrice').textContent = formatRupiah(total);
+    }
+
+    function increaseQty(id){ cart[id].qty +=1; renderCart(); updateCartCount(); }
+    function decreaseQty(id){ if(cart[id].qty>1){cart[id].qty -=1;} else { delete cart[id]; } renderCart(); updateCartCount(); }
+    function removeItem(id){ delete cart[id]; renderCart(); updateCartCount(); }
+
+    document.getElementById('searchBtn').addEventListener('click',()=>{
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const filtered = products.filter(p=> p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      renderProducts(filtered);
+    });
+
+    document.getElementById('cartBtn').addEventListener('click',()=>{
+      window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    });
+
+    document.getElementById('checkout').addEventListener('click',()=>{
+      const keys = Object.keys(cart);
+      if(keys.length===0) return alert('Keranjang kosong. Tambahkan produk dulu.');
+      // Demo: tampilkan ringkasan checkout sederhana
+      const total = Object.values(cart).reduce((s,i)=>s+i.qty*i.price,0);
+      alert('Simulasi checkout. Total: ' + formatRupiah(total) + '. (Fitur pembayaran belum diaktifkan pada demo ini)');
+    });
+
+    // Inisialisasi
+    renderProducts(products);
+    renderCart();
+    updateCartCount();
+
+  </script>
+</body>
+</html>
